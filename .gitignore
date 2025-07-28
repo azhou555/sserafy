@@ -1,0 +1,6 @@
+node_modules
+.claude
+.husky
+.turbo
+.github
+.vscode

@@ -1,0 +1,1 @@
+module.exports = require('@guitar-world/config/prettier')
