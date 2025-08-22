@@ -31,9 +31,12 @@ Deliver a web-based learning platform for beginner-to-intermediate guitarists fo
 ## 3. Functional Requirements
 
 ### Authentication & Accounts
-- Email/password with JWT access & refresh.
+- **OAuth2 (Primary)**: Google and Apple login with JWT access & refresh tokens.
+- **Email/Password (Legacy)**: Maintained for backward compatibility and users who prefer traditional auth.
+- **Account Linking**: Users can link multiple providers to one account.
 - Store refresh JTI in Redis (TTL=refresh lifetime).
 - Entitlement snapshot in Redis for feature-gating (5–15m TTL).
+- OAuth state validation and PKCE for enhanced security.
 
 ### Tuner
 - Mic input with pitch detection (CREPE/Essentia).
@@ -94,9 +97,14 @@ Deliver a web-based learning platform for beginner-to-intermediate guitarists fo
 ## 6. Data Contracts (Representative)
 
 ### Auth
-- **POST /auth/login** → `{ accessToken, refreshToken }`
+- **POST /auth/login** → `{ accessToken, refreshToken }` (email/password)
+- **GET /auth/google** → redirect to Google OAuth
+- **GET /auth/google/callback** → `{ accessToken, refreshToken }`
+- **GET /auth/apple** → redirect to Apple OAuth  
+- **GET /auth/apple/callback** → `{ accessToken, refreshToken }`
 - **POST /auth/refresh** → `{ accessToken, refreshToken }`
 - **POST /auth/logout** → `{ ok: true }`
+- **POST /auth/link** → link OAuth provider to existing account
 
 ### Files
 - **POST /files/signed-url** → `{ url, fields, fileId }` (S3 form)

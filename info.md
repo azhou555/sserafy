@@ -35,7 +35,7 @@ Postgres remains the **system of record**. Redis stores **ephemeral or derivativ
 - **Playback Tools**: metronome, backing tracks, adjustable tempo/key, tab cursor sync.
 
 ### Cross-cutting
-- **User Accounts**: email/password, preferences, history.
+- **User Accounts**: OAuth2 (Google/Apple) + legacy email/password, account linking, preferences, history.
 - **Tab Display Options**: tab/standard/both; horizontal/vertical/page scroll modes.
 - **Minimalist Design** with mellow brown tones, dark/light mode.
 
@@ -56,7 +56,8 @@ Postgres remains the **system of record**. Redis stores **ephemeral or derivativ
 ### Backend
 - **Node.js + Express (TypeScript)**
 - **Prisma + PostgreSQL** (user, files, sessions, lessons)
-- **JWT**-based auth (access + refresh)
+- **JWT**-based auth (access + refresh) with OAuth2 providers
+- **Passport.js** for OAuth2 Google/Apple integration
 - **Stripe** for billing & subscription management
 - **S3** for file storage
 - **External API proxy** (MuseScore/Songsterr)
@@ -83,7 +84,10 @@ Postgres remains the **system of record**. Redis stores **ephemeral or derivativ
 User {
   id: UUID,
   email: string,
-  passwordHash: string,
+  passwordHash?: string, // null for OAuth-only users
+  googleId?: string,
+  appleId?: string,
+  provider: 'email' | 'google' | 'apple',
   preferences: {
     darkMode: boolean,
     defaultNotation: 'tab' | 'standard' | 'both'

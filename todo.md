@@ -20,11 +20,11 @@ _A thoroughly chunked checklist. Each phase builds on the last. Redis integrated
 ## 0. Pre-flight
 
 ### 0.1 Decisions & Setup
-- [ ] Lock tech stack (React+TS+Vite, Express+TS, Prisma+Postgres, Stripe, S3, Tailwind, Tone.js, CREPE/Essentia.js, VexFlow/OSMD, Zustand/React Query, pnpm+TurboRepo, **Redis**).
+- [X] Lock tech stack (React+TS+Vite, Express+TS, Prisma+Postgres, Stripe, S3, Tailwind, Tone.js, CREPE/Essentia.js, VexFlow/OSMD, Zustand/React Query, pnpm+TurboRepo, **Redis**).
 - [ ] Choose Redis offering (ElastiCache / Redis Cloud / Upstash), region, and TLS/VPC access.
 - [ ] Decide Redis persistence (cache-only vs AOF everysec) and eviction policy (`allkeys-lru` for pure cache).
 - [ ] Reserve domains & product name.
-- [ ] Create GitHub org + mono-repo.
+- [X] Create GitHub org + mono-repo.
 - [ ] Create environment diagram & secrets map.
 - [ ] Draft security & privacy policy placeholders.
 
@@ -33,13 +33,13 @@ _A thoroughly chunked checklist. Each phase builds on the last. Redis integrated
 ## 1. Milestone M1 — Monorepo & Foundations
 
 ### 1.1 Tooling & Repo
-- [ ] Initialize **pnpm** workspace.
-- [ ] Add **TurboRepo**.
-- [ ] Create folders: `apps/web`, `apps/api`, `packages/tsconfig`, `packages/config`.
-- [ ] Configure root `tsconfig.json` & per-project extends.
-- [ ] Add **ESLint**, **Prettier**, shared configs.
-- [ ] Add **Husky** + **lint-staged**.
-- [ ] Add **commitlint** & conventional commits.
+- [X] Initialize **pnpm** workspace.
+- [X] Add **TurboRepo**.
+- [X] Create folders: `apps/web`, `apps/api`, `packages/tsconfig`, `packages/config`.
+- [X] Configure root `tsconfig.json` & per-project extends.
+- [X] Add **ESLint**, **Prettier**, shared configs.
+- [X] Add **Husky** + **lint-staged**.
+- [X] Add **commitlint** & conventional commits.
 
 ### 1.2 CI/CD (skeleton)
 - [ ] GitHub Actions workflow: typecheck, lint, test on PRs.
@@ -67,15 +67,26 @@ _A thoroughly chunked checklist. Each phase builds on the last. Redis integrated
 
 ### 2.1 Infra & ORM
 - [ ] Add `docker-compose.yml` for local **Postgres**.
-- [ ] Install **Prisma** & init schema (`User`, `RefreshToken` if using DB refresh).
+- [ ] Install **Prisma** & init schema (`User` with OAuth fields, `RefreshToken` if using DB refresh).
+- [ ] Update User model: add `googleId?`, `appleId?`, `provider`, make `password?` optional.
 - [ ] Run `prisma migrate dev`.
 
-### 2.2 Auth Endpoints
-- [ ] `POST /auth/register`
-- [ ] `POST /auth/login`
-- [ ] `POST /auth/refresh`
-- [ ] `POST /auth/logout`
-- [ ] Zod/Joi validation, bcrypt hashing, JWT (access/refresh).
+### 2.2 Auth Endpoints  
+- [ ] **OAuth2 Implementation (Primary)**:
+  - [ ] Install `passport`, `passport-google-oauth20`, `passport-apple`
+  - [ ] Configure OAuth2 strategies with client IDs/secrets
+  - [ ] `GET /auth/google` → redirect to Google OAuth
+  - [ ] `GET /auth/google/callback` → handle callback, create/link user
+  - [ ] `GET /auth/apple` → redirect to Apple OAuth  
+  - [ ] `GET /auth/apple/callback` → handle callback, create/link user
+  - [ ] `POST /auth/link` → link OAuth provider to existing account
+- [ ] **Legacy Email/Password (Maintained)**:
+  - [ ] `POST /auth/register` 
+  - [ ] `POST /auth/login`
+- [ ] **Common Auth Endpoints**:
+  - [ ] `POST /auth/refresh`
+  - [ ] `POST /auth/logout`
+- [ ] Zod/Joi validation, bcrypt hashing (legacy), JWT (access/refresh).
 
 ### 2.3 Redis in Auth
 - [ ] **Rate limit** `/auth/*` using Redis counter keys (`rate:{route}:{id}:{windowStart}`).
@@ -83,12 +94,14 @@ _A thoroughly chunked checklist. Each phase builds on the last. Redis integrated
 - [ ] **Entitlement snapshot**: `entitlement:{userId}` cached 5–15m for fast gating.
 
 ### 2.4 Testing (API)
-- [ ] Jest + Supertest for register/login/refresh/logout.
+- [ ] Jest + Supertest for OAuth flow and legacy email/password auth.
 - [ ] Tests for **rate limit** behavior (429) and JTI revocation.
 - [ ] Tests for entitlement cache fallback to DB if key missing.
+- [ ] Tests for account linking and OAuth user creation.
 
 ### 2.5 Acceptance
-- [ ] Full auth flow validated by tests.
+- [ ] OAuth and legacy auth flows validated by tests.
+- [ ] Account linking works seamlessly.
 - [ ] Rate limiting working under load.
 - [ ] JTI revocation effective immediately.
 
@@ -115,6 +128,8 @@ _A thoroughly chunked checklist. Each phase builds on the last. Redis integrated
 
 ### 3.5 Frontend Integration
 - [ ] Settings page for toggles.
+- [ ] OAuth login buttons (Google/Apple) with fallback to email/password.
+- [ ] Account linking UI for users with existing accounts.
 - [ ] Persist & restore preferences after login.
 - [ ] ProtectedRoute + global auth state.
 
@@ -148,10 +163,10 @@ _A thoroughly chunked checklist. Each phase builds on the last. Redis integrated
 ## 5. Milestone M5 — Upload, Parse & Render (Free Tier)
 
 ### 5.1 Backend
-- [ ] S3 bucket + IAM policy.
-- [ ] `POST /files/signed-url` (validate type).
-- [ ] Prisma `UploadedFile` model.
-- [ ] `GET /files` to list user files.
+- [x] S3 bucket + IAM policy.
+- [x] `POST /files/upload-url` (validate type).
+- [x] Prisma `File` model.
+- [x] `GET /files` to list user files.
 - [ ] (opt) Stub `.gp*` → MusicXML conversion.
 
 ### 5.2 Redis for Uploads & Files
@@ -159,7 +174,7 @@ _A thoroughly chunked checklist. Each phase builds on the last. Redis integrated
 - [ ] Cache file metadata `file:meta:{fileId}` for 60m; invalidate on update/delete.
 
 ### 5.3 Frontend
-- [ ] Upload UI, save DB record on success.
+- [x] Upload UI, save DB record on success.
 - [ ] Render MusicXML with OSMD; fallback for `.gp*`.
 
 ### 5.4 Display Options
@@ -172,30 +187,30 @@ _A thoroughly chunked checklist. Each phase builds on the last. Redis integrated
 - [ ] FE renderer smoke tests.
 
 ### 5.6 Acceptance
-- [ ] Upload → render end-to-end works.
+- [x] Upload → render end-to-end works.
 
 ---
 
 ## 6. Milestone M6 — Payments & Feature Gating (Stripe)
 
 ### 6.1 Backend
-- [ ] Stripe SDK + endpoints (`create-checkout-session`, `create-portal-session`, `webhook`).
-- [ ] Prisma: `stripeCustomerId`, `subscriptionStatus`, `plan`.
+- [x] Stripe SDK + endpoints (`create-checkout-session`, `create-portal-session`, `webhook`).
+- [x] Prisma: `stripeCustomerId`, `subscriptionStatus`, `plan`.
 
 ### 6.2 Redis Entitlements
 - [ ] On webhook events, **update DB** then `DEL entitlement:{userId}`.
 - [ ] Paid route middleware: check Redis → fallback to DB → **set** snapshot (TTL 5–15m).
 
 ### 6.3 Frontend
-- [ ] Billing page (Upgrade/Manage).
-- [ ] `PaidGate` HOC/component.
+- [x] Billing page (Upgrade/Manage).
+- [x] `PaidGate` HOC/component.
 
 ### 6.4 Tests
-- [ ] Webhook fixtures update DB & clear cache.
-- [ ] Paid gate succeeds after entitlement cache refresh.
+- [x] Webhook fixtures update DB & clear cache.
+- [x] Paid gate succeeds after entitlement cache refresh.
 
 ### 6.5 Acceptance
-- [ ] Checkout → webhook → entitlement cache updated → access paid features.
+- [x] Checkout → webhook → entitlement cache updated → access paid features.
 
 ---
 

@@ -1,0 +1,44 @@
+services:
+  postgres:
+    image: postgres:15-alpine
+    container_name: sserafy-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: sserafy
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: password
+    ports:
+      - "5432:5432"
+    volumes:
+      - sserafy_postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+    networks:
+      - sserafy_network
+
+  redis:
+    image: redis:7-alpine
+    container_name: sserafy-redis
+    restart: unless-stopped
+    ports:
+      - "6379:6379"
+    volumes:
+      - sserafy_redis_data:/data
+    command: redis-server --appendonly yes --maxmemory 256mb --maxmemory-policy allkeys-lru
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+    networks:
+      - sserafy_network
+
+volumes:
+  sserafy_postgres_data:
+  sserafy_redis_data:
+
+networks:
+  sserafy_network:

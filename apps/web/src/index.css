@@ -1,13 +1,159 @@
-body {
-  margin: 0;
-  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen',
-    'Ubuntu', 'Cantarell', 'Fira Sans', 'Droid Sans', 'Helvetica Neue',
-    sans-serif;
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    /* Light theme colors */
+    --color-background: 254 252 251; /* warm-50 */
+    --color-background-secondary: 253 249 245; /* warm-100 */
+    --color-background-tertiary: 253 241 232; /* warm-200 */
+    
+    --color-surface: 255 255 255; /* white */
+    --color-surface-secondary: 250 247 242; /* brown-50 */
+    --color-surface-tertiary: 243 235 224; /* brown-100 */
+    
+    --color-text: 55 28 23; /* brown-950 */
+    --color-text-secondary: 112 64 54; /* brown-800 */
+    --color-text-tertiary: 138 78 60; /* brown-700 */
+    --color-text-inverse: 255 255 255; /* white */
+    
+    --color-border: 230 212 192; /* brown-200 */
+    --color-border-secondary: 213 184 152; /* brown-300 */
+    
+    --color-accent: 191 105 66; /* primary-600 */
+    --color-accent-hover: 159 85 56; /* primary-700 */
+    --color-accent-active: 128 69 50; /* primary-800 */
+    
+    --color-primary: 191 105 66; /* primary-600 */
+    --color-primary-hover: 159 85 56; /* primary-700 */
+  }
+
+  .dark {
+    /* Dark theme colors */
+    --color-background: 49 28 23; /* brown-950 */
+    --color-background-secondary: 91 53 46; /* brown-900 */
+    --color-background-tertiary: 112 64 54; /* brown-800 */
+    
+    --color-surface: 56 28 21; /* primary-950 */
+    --color-surface-secondary: 104 57 43; /* primary-900 */
+    --color-surface-tertiary: 128 69 50; /* primary-800 */
+    
+    --color-text: 253 249 245; /* warm-100 */
+    --color-text-secondary: 246 208 171; /* warm-400 */
+    --color-text-tertiary: 194 150 110; /* brown-400 */
+    --color-text-inverse: 49 28 23; /* brown-950 */
+    
+    --color-border: 112 64 54; /* brown-800 */
+    --color-border-secondary: 138 78 60; /* brown-700 */
+    
+    --color-accent: 232 151 81; /* warm-600 */
+    --color-accent-hover: 240 182 127; /* warm-500 */
+    --color-accent-active: 222 124 47; /* warm-700 */
+    
+    --color-primary: 232 151 81; /* warm-600 */
+    --color-primary-hover: 240 182 127; /* warm-500 */
+  }
+
+  html {
+    font-family: 'Inter', system-ui, sans-serif;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  body {
+    @apply bg-background text-text transition-colors duration-200;
+    min-height: 100vh;
+  }
+
+  * {
+    box-sizing: border-box;
+  }
+
+  /* Focus styles */
+  *:focus {
+    outline: 2px solid rgb(var(--color-accent));
+    outline-offset: 2px;
+  }
+
+  *:focus:not(:focus-visible) {
+    outline: none;
+  }
+
+  /* Scrollbar styles */
+  ::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+  }
+
+  ::-webkit-scrollbar-track {
+    @apply bg-background;
+  }
+
+  ::-webkit-scrollbar-thumb {
+    @apply bg-border rounded-full;
+  }
+
+  ::-webkit-scrollbar-thumb:hover {
+    @apply bg-border-secondary;
+  }
 }
 
-code {
-  font-family: source-code-pro, Menlo, Monaco, Consolas, 'Courier New',
-    monospace;
+@layer components {
+  /* Button base styles */
+  .btn {
+    @apply inline-flex items-center justify-center px-4 py-2 text-sm font-medium rounded-lg border transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-offset-2 disabled:opacity-50 disabled:cursor-not-allowed;
+  }
+
+  .btn-primary {
+    @apply bg-accent text-text-inverse border-accent hover:bg-accent-hover focus:ring-accent;
+  }
+
+  .btn-secondary {
+    @apply bg-surface text-text border-border hover:bg-surface-secondary focus:ring-accent;
+  }
+
+  .btn-ghost {
+    @apply bg-transparent text-text border-transparent hover:bg-surface-secondary focus:ring-accent;
+  }
+
+  .btn-danger {
+    @apply bg-red-600 text-white border-red-600 hover:bg-red-700 focus:ring-red-500;
+  }
+
+  /* Input styles */
+  .input {
+    @apply w-full px-3 py-2 text-sm bg-surface border border-border rounded-lg placeholder:text-text-tertiary focus:ring-2 focus:ring-accent focus:border-accent transition-colors duration-200;
+  }
+
+  /* Card styles */
+  .card {
+    @apply bg-surface border border-border rounded-xl shadow-soft;
+  }
+
+  .card-header {
+    @apply px-6 py-4 border-b border-border;
+  }
+
+  .card-body {
+    @apply px-6 py-4;
+  }
+
+  .card-footer {
+    @apply px-6 py-4 border-t border-border;
+  }
+
+  /* Navigation styles */
+  .nav-item {
+    @apply flex items-center px-3 py-2 text-sm font-medium rounded-lg transition-colors duration-200;
+  }
+
+  .nav-item-active {
+    @apply bg-accent text-text-inverse;
+  }
+
+  .nav-item-inactive {
+    @apply text-text-secondary hover:text-text hover:bg-surface-secondary;
+  }
 }

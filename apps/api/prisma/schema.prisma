@@ -1,0 +1,159 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider      = "prisma-client-js"
+  binaryTargets = ["native", "windows", "debian-openssl-3.0.x"]
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id           String   @id @default(cuid())
+  email        String   @unique
+  passwordHash String?  // For email/password auth
+  firstName    String?
+  lastName     String?
+  
+  // OAuth provider fields (Google only) - optional for backward compatibility
+  googleId  String?  @unique
+  provider  String?  // null for email/password, "google" for OAuth
+  
+  // User preferences as JSON (flexible structure)
+  preferences Json @default("{\"darkMode\": false, \"defaultNotation\": \"both\"}")
+  
+  // Subscription fields
+  stripeCustomerId     String?
+  subscriptionStatus   String? // "active", "cancelled", "past_due", etc.
+  plan                String? // "free", "premium", etc.
+  
+  
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  // Relations - RefreshToken removed since using Redis
+  files File[]
+  favoriteTabs FavoriteTab[]
+  playbackSessions PlaybackSession[]
+
+  @@map("users")
+}
+
+// RefreshToken model removed - using Redis for session management
+
+model File {
+  id          String   @id @default(cuid())
+  userId      String?  // Null for shared files
+  fileName    String
+  originalName String
+  fileType    String   // "musicxml", "gp3", "gp4", "gp5", "gpx"
+  mimeType    String
+  s3Key       String   @unique
+  s3Url       String
+  fileSize    Int
+  processed   Boolean  @default(false)
+  processingError String?
+  isShared    Boolean  @default(false)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  // Relations
+  user User? @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("files")
+}
+
+model FavoriteTab {
+  id          String   @id @default(cuid())
+  userId      String
+  externalId  String   // ID from external tab provider
+  provider    String   // "ultimate-guitar", "songsterr", etc.
+  title       String
+  artist      String
+  difficulty  Int?     // 1-5 scale
+  tabType     String   // "tab", "chords", "bass", etc.
+  previewUrl  String?  // URL to preview/thumbnail
+  sourceUrl   String   // Original tab URL
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  // Relations
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  // Unique constraint to prevent duplicate favorites
+  @@unique([userId, externalId, provider])
+  @@map("favorite_tabs")
+}
+
+model LocalTab {
+  id          String   @id @default(cuid())
+  title       String   // Parsed from alphatab file or filename
+  artist      String   // Parsed from alphatab file or folder name
+  genre       String?  // From folder structure
+  s3Key       String   @unique // Path to .tex file in S3
+  s3Url       String   // Direct S3 URL for file access
+  difficulty  Int?     // 1-5 scale, estimated or parsed
+  tuning      String?  // Guitar tuning (e.g., "E A D G B E")
+  tempo       Int?     // BPM if available
+  keySignature String? // Musical key
+  timeSignature String? // Time signature (e.g., "4/4")
+  tracks      Int?     // Number of tracks/instruments
+  measures    Int?     // Number of measures
+  duration    Int?     // Estimated duration in seconds
+  fileSize    Int      // File size in bytes
+  
+  // Search optimization
+  searchVector String? // Full-text search vector
+  
+  // Import metadata
+  importedAt  DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  // Relations
+  playbackSessions PlaybackSession[]
+
+  @@index([title, artist]) // For search performance
+  @@index([genre]) // For filtering by genre
+  @@map("local_tabs")
+}
+
+model PlaybackSession {
+  id                   String   @id @default(cuid())
+  userId               String
+  fileId               String?  // Reference to uploaded file, optional for external tabs
+  externalTabId        String?  // For external tab sessions
+  localTabId           String?  // For local tab sessions
+  provider             String?  // "ultimate-guitar", "songsterr", "local", etc.
+  tabTitle            String   // Tab/song title for reference
+  tabArtist           String   // Artist name for reference
+  
+  // Performance metrics
+  accuracy             Float    // Overall accuracy percentage (0.0 - 1.0)
+  timingCategory       String   // "ahead", "behind", "on-time", "mixed"
+  avgTimingOffset      Float    // Average timing offset in milliseconds
+  totalNotesPlayed     Int      // Total notes detected
+  correctNotes         Int      // Number of correct notes
+  incorrectNotes       Int      // Number of incorrect notes
+  missedNotes          Int      // Number of missed notes
+  
+  // Mistake tracking (JSON array of mistake events)
+  mistakeTimestamps    Json     @default("[]")  // [{timestamp: 1234, type: "pitch|timing", expected: "E4", actual: "F4", measure: 1, beat: 2}]
+  
+  // Session metadata
+  sessionDuration      Int      // Duration in seconds
+  bpm                  Int?     // Metronome BPM used
+  practiceMode         String   // "free-play", "metronome", "backing-track"
+  difficulty          Int?     // 1-5 scale if available
+  
+  createdAt           DateTime @default(now())
+  updatedAt           DateTime @updatedAt
+
+  // Relations
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  localTab LocalTab? @relation(fields: [localTabId], references: [id], onDelete: SetNull)
+
+  @@map("playback_sessions")
+}

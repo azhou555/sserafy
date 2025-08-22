@@ -4,3 +4,84 @@ node_modules
 .turbo
 .github
 .vscode
+.env*
+.env
+/apps/api/.env.*
+/apps/web/.env.*
+/apps/web/.env
+/apps/api/.env
+
+# Build outputs
+dist/
+build/
+*.tsbuildinfo
+
+# Generated TypeScript declaration files in src (keep only in dist)
+src/**/*.d.ts
+!src/vite-env.d.ts
+!src/types/*.d.ts
+
+# Logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+lerna-debug.log*
+
+# OS generated files
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db
+Desktop.ini
+
+# IDE specific files
+.idea/
+*.swp
+*.swo
+*~
+.vscode/settings.json
+.vscode/launch.json
+.vscode/extensions.json
+
+# Sensitive data
+*.pem
+*.key
+*.crt
+*.p12
+*.pfx
+config/secrets.json
+secrets/
+credentials/
+*.credentials
+.aws/
+.ssh/
+
+# Database
+*.db
+*.sqlite
+*.sqlite3
+database.json
+prisma/migrations/
+
+# Temporary files
+*.tmp
+*.temp
+.cache/
+coverage/
+.nyc_output/
+.jest/
+
+CUsersalec1AppDataLocalpnpmstorev3
+
+.gitignore
+
+CLAUDE.md 
+
+# Package manager locks (optional - keeping pnpm-lock.yaml)
+# yarn.lock
+# package-lock.json

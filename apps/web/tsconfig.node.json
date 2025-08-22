@@ -1,5 +1,5 @@
 {
-  "extends": "@guitar-world/tsconfig/base.json",
+  "extends": "../../packages/tsconfig/base.json",
   "compilerOptions": {
     "composite": true,
     "skipLibCheck": true,
