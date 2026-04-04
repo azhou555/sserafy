@@ -1,45 +1,39 @@
-import { useState } from 'react'
+import { BrowserRouter, Routes, Route } from 'react-router-dom'
+import { Layout } from './components/Layout'
+import { HomePage } from './pages/HomePage'
+import { TunerPage } from './pages/TunerPage'
+import { PlaceholderPage } from './pages/PlaceholderPage'
 
-function App() {
-  const [dark, setDark] = useState(false)
-
+export default function App() {
   return (
-    <div className={dark ? 'dark' : ''}>
-      <div className="min-h-screen bg-brown-50 dark:bg-brown-900 transition-colors">
-        <header className="bg-brown-800 dark:bg-brown-900 shadow">
-          <div className="max-w-5xl mx-auto px-4 py-4 flex items-center justify-between">
-            <h1 className="text-2xl font-bold text-brown-50">Guitar World</h1>
-            <button
-              onClick={() => setDark(!dark)}
-              className="px-3 py-1 rounded bg-brown-600 text-brown-50 hover:bg-brown-500 text-sm transition-colors"
-            >
-              {dark ? 'Light' : 'Dark'} Mode
-            </button>
-          </div>
-        </header>
-
-        <main className="max-w-5xl mx-auto px-4 py-16 text-center">
-          <h2 className="text-4xl font-bold text-brown-900 dark:text-brown-100 mb-4">
-            Hello, Guitarists!
-          </h2>
-          <p className="text-lg text-brown-700 dark:text-brown-300 max-w-xl mx-auto">
-            Welcome to Guitar World — your journey to mastering guitar starts here.
-          </p>
-
-          <div className="mt-12 grid grid-cols-1 sm:grid-cols-3 gap-6">
-            {['Tuner', 'Upload Tabs', 'Learning Path'].map((tile) => (
-              <div
-                key={tile}
-                className="rounded-xl bg-white dark:bg-brown-800 shadow p-6 cursor-pointer hover:shadow-md transition-shadow"
-              >
-                <p className="text-brown-800 dark:text-brown-100 font-semibold text-lg">{tile}</p>
-              </div>
-            ))}
-          </div>
-        </main>
-      </div>
-    </div>
+    <BrowserRouter>
+      <Routes>
+        <Route element={<Layout />}>
+          <Route index element={<HomePage />} />
+          <Route path="/tuner" element={<TunerPage />} />
+          <Route
+            path="/upload"
+            element={
+              <PlaceholderPage
+                icon="📄"
+                title="Upload Tabs"
+                description="Upload MusicXML or Guitar Pro files to view them rendered in standard notation or tab. Coming soon."
+              />
+            }
+          />
+          <Route
+            path="/lessons"
+            element={
+              <PlaceholderPage
+                icon="📚"
+                title="Learning Path"
+                description="Structured lessons from beginner to intermediate with progress tracking."
+                badge="Pro — Coming soon"
+              />
+            }
+          />
+        </Route>
+      </Routes>
+    </BrowserRouter>
   )
 }
-
-export default App
