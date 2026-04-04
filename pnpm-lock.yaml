@@ -32,6 +32,9 @@ importers:
 
   apps/api:
     dependencies:
+      '@guitar-world/types':
+        specifier: workspace:*
+        version: link:../../packages/types
       '@prisma/adapter-pg':
         specifier: ^7.6.0
         version: 7.6.0
@@ -111,6 +114,9 @@ importers:
 
   apps/web:
     dependencies:
+      '@guitar-world/types':
+        specifier: workspace:^
+        version: link:../../packages/types
       react:
         specifier: ^18.2.0
         version: 18.3.1
@@ -189,6 +195,8 @@ importers:
         version: 0.4.26(eslint@8.57.1)
 
   packages/tsconfig: {}
+
+  packages/types: {}
 
 packages:
 

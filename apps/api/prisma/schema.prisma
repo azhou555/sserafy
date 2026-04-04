@@ -17,6 +17,7 @@ model User {
   createdAt          DateTime  @default(now())
 
   refreshTokens      RefreshToken[]
+  favorites          Favorite[]
 
   @@map("users")
 }
@@ -30,4 +31,25 @@ model RefreshToken {
   createdAt DateTime @default(now())
 
   @@map("refresh_tokens")
+}
+
+model Favorite {
+  id            String   @id @default(uuid())
+  userId        String
+  user          User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  provider      String   // "mock" | "songsterr" | etc.
+  providerTabId String   // provider's own ID
+
+  // Snapshot at save time — avoids provider call on list
+  title         String
+  artist        String
+  difficulty    String?
+  type          String   @default("tab")
+
+  createdAt     DateTime @default(now())
+
+  @@unique([userId, provider, providerTabId])
+  @@index([userId])
+  @@map("favorites")
 }

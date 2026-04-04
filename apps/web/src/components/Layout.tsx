@@ -4,6 +4,8 @@ import { useDarkMode } from '../hooks/useDarkMode'
 const NAV = [
   { to: '/', label: 'Home', icon: '🏠' },
   { to: '/tuner', label: 'Tuner', icon: '🎸' },
+  { to: '/tabs', label: 'Tab Library', icon: '🎵' },
+  { to: '/favorites', label: 'Favorites', icon: '♥' },
   { to: '/upload', label: 'Upload Tabs', icon: '📄' },
   { to: '/lessons', label: 'Learning Path', icon: '📚' },
 ]

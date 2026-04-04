@@ -39,22 +39,26 @@ router.post('/register', authRateLimit, async (req, res) => {
 
   const { email, password } = parsed.data
 
-  const existing = await prisma.user.findUnique({ where: { email } })
-  if (existing) {
-    res.status(409).json({ error: 'Email already registered' })
-    return
+  try {
+    const existing = await prisma.user.findUnique({ where: { email } })
+    if (existing) {
+      res.status(409).json({ error: 'Email already registered' })
+      return
+    }
+
+    const passwordHash = await bcrypt.hash(password, 12)
+    const user = await prisma.user.create({ data: { email, passwordHash } })
+
+    const accessToken = signAccessToken(user.id)
+    const { token: refreshToken, jti, expiresAt } = signRefreshToken(user.id)
+
+    await prisma.refreshToken.create({ data: { jti, userId: user.id, expiresAt } })
+    await redis.set(`session:rt:${jti}`, user.id, 'EX', REFRESH_TTL_SEC).catch(() => {})
+
+    res.status(201).json({ accessToken, refreshToken })
+  } catch {
+    res.status(503).json({ error: 'Service temporarily unavailable' })
   }
-
-  const passwordHash = await bcrypt.hash(password, 12)
-  const user = await prisma.user.create({ data: { email, passwordHash } })
-
-  const accessToken = signAccessToken(user.id)
-  const { token: refreshToken, jti, expiresAt } = signRefreshToken(user.id)
-
-  await prisma.refreshToken.create({ data: { jti, userId: user.id, expiresAt } })
-  await redis.set(`session:rt:${jti}`, user.id, 'EX', REFRESH_TTL_SEC).catch(() => {})
-
-  res.status(201).json({ accessToken, refreshToken })
 })
 
 // POST /auth/login
@@ -67,25 +71,29 @@ router.post('/login', authRateLimit, async (req, res) => {
 
   const { email, password } = parsed.data
 
-  const user = await prisma.user.findUnique({ where: { email } })
-  if (!user) {
-    res.status(401).json({ error: 'Invalid credentials' })
-    return
+  try {
+    const user = await prisma.user.findUnique({ where: { email } })
+    if (!user) {
+      res.status(401).json({ error: 'Invalid credentials' })
+      return
+    }
+
+    const valid = await bcrypt.compare(password, user.passwordHash)
+    if (!valid) {
+      res.status(401).json({ error: 'Invalid credentials' })
+      return
+    }
+
+    const accessToken = signAccessToken(user.id)
+    const { token: refreshToken, jti, expiresAt } = signRefreshToken(user.id)
+
+    await prisma.refreshToken.create({ data: { jti, userId: user.id, expiresAt } })
+    await redis.set(`session:rt:${jti}`, user.id, 'EX', REFRESH_TTL_SEC).catch(() => {})
+
+    res.json({ accessToken, refreshToken })
+  } catch {
+    res.status(503).json({ error: 'Service temporarily unavailable' })
   }
-
-  const valid = await bcrypt.compare(password, user.passwordHash)
-  if (!valid) {
-    res.status(401).json({ error: 'Invalid credentials' })
-    return
-  }
-
-  const accessToken = signAccessToken(user.id)
-  const { token: refreshToken, jti, expiresAt } = signRefreshToken(user.id)
-
-  await prisma.refreshToken.create({ data: { jti, userId: user.id, expiresAt } })
-  await redis.set(`session:rt:${jti}`, user.id, 'EX', REFRESH_TTL_SEC).catch(() => {})
-
-  res.json({ accessToken, refreshToken })
 })
 
 // POST /auth/refresh
@@ -104,28 +112,31 @@ router.post('/refresh', authRateLimit, async (req, res) => {
     return
   }
 
-  // Check JTI allowlist in Redis (fast path)
-  const cached = await redis.get(`session:rt:${payload.jti}`).catch(() => null)
-  if (cached === null) {
-    // Fallback to DB
-    const stored = await prisma.refreshToken.findUnique({ where: { jti: payload.jti } })
-    if (!stored || stored.expiresAt < new Date()) {
-      res.status(401).json({ error: 'Refresh token revoked or expired' })
-      return
+  try {
+    // Check JTI allowlist in Redis (fast path)
+    const cached = await redis.get(`session:rt:${payload.jti}`).catch(() => null)
+    if (cached === null) {
+      const stored = await prisma.refreshToken.findUnique({ where: { jti: payload.jti } })
+      if (!stored || stored.expiresAt < new Date()) {
+        res.status(401).json({ error: 'Refresh token revoked or expired' })
+        return
+      }
     }
+
+    // Rotate: revoke old JTI, issue new tokens
+    await prisma.refreshToken.delete({ where: { jti: payload.jti } }).catch(() => {})
+    await redis.del(`session:rt:${payload.jti}`).catch(() => {})
+
+    const accessToken = signAccessToken(payload.sub)
+    const { token: newRefreshToken, jti: newJti, expiresAt } = signRefreshToken(payload.sub)
+
+    await prisma.refreshToken.create({ data: { jti: newJti, userId: payload.sub, expiresAt } })
+    await redis.set(`session:rt:${newJti}`, payload.sub, 'EX', REFRESH_TTL_SEC).catch(() => {})
+
+    res.json({ accessToken, refreshToken: newRefreshToken })
+  } catch {
+    res.status(503).json({ error: 'Service temporarily unavailable' })
   }
-
-  // Rotate: revoke old JTI, issue new tokens
-  await prisma.refreshToken.delete({ where: { jti: payload.jti } }).catch(() => {})
-  await redis.del(`session:rt:${payload.jti}`).catch(() => {})
-
-  const accessToken = signAccessToken(payload.sub)
-  const { token: newRefreshToken, jti: newJti, expiresAt } = signRefreshToken(payload.sub)
-
-  await prisma.refreshToken.create({ data: { jti: newJti, userId: payload.sub, expiresAt } })
-  await redis.set(`session:rt:${newJti}`, payload.sub, 'EX', REFRESH_TTL_SEC).catch(() => {})
-
-  res.json({ accessToken, refreshToken: newRefreshToken })
 })
 
 // POST /auth/logout

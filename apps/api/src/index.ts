@@ -2,6 +2,7 @@ import express from 'express'
 import cors from 'cors'
 import { redisHealthCheck } from './lib/redis.js'
 import authRouter from './routes/auth.js'
+import tabsRouter from './routes/tabs.js'
 
 const app = express()
 const PORT = process.env.PORT || 3001
@@ -25,6 +26,7 @@ app.get('/healthz/redis', async (_req, res) => {
 
 // Routes
 app.use('/auth', authRouter)
+app.use('/tabs', tabsRouter)
 
 app.get('/', (_req, res) => {
   res.json({
@@ -34,6 +36,7 @@ app.get('/', (_req, res) => {
       health: '/healthz',
       redisHealth: '/healthz/redis',
       auth: '/auth/{register,login,refresh,logout}',
+      tabs: '/tabs/{search,detail/:id,favorites}',
     },
   })
 })

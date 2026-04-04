@@ -2,6 +2,9 @@ import { BrowserRouter, Routes, Route } from 'react-router-dom'
 import { Layout } from './components/Layout'
 import { HomePage } from './pages/HomePage'
 import { TunerPage } from './pages/TunerPage'
+import { TabLibraryPage } from './pages/TabLibraryPage'
+import { TabDetailPage } from './pages/TabDetailPage'
+import { FavoritesPage } from './pages/FavoritesPage'
 import { PlaceholderPage } from './pages/PlaceholderPage'
 
 export default function App() {
@@ -11,6 +14,9 @@ export default function App() {
         <Route element={<Layout />}>
           <Route index element={<HomePage />} />
           <Route path="/tuner" element={<TunerPage />} />
+          <Route path="/tabs" element={<TabLibraryPage />} />
+          <Route path="/tabs/:id" element={<TabDetailPage />} />
+          <Route path="/favorites" element={<FavoritesPage />} />
           <Route
             path="/upload"
             element={
