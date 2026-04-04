@@ -1,6 +1,8 @@
 node_modules
+dist
 .claude
 .husky
 .turbo
-.github
 .vscode
+.env
+*.env.local

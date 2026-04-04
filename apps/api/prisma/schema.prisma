@@ -1,0 +1,33 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model User {
+  id                 String    @id @default(uuid())
+  email              String    @unique
+  passwordHash       String
+  preferences        Json      @default("{\"darkMode\": false, \"defaultNotation\": \"tab\"}")
+  stripeCustomerId   String?
+  subscriptionStatus String?   // inactive | active | past_due | canceled
+  plan               String    @default("free") // free | pro
+  createdAt          DateTime  @default(now())
+
+  refreshTokens      RefreshToken[]
+
+  @@map("users")
+}
+
+model RefreshToken {
+  id        String   @id @default(uuid())
+  jti       String   @unique
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+
+  @@map("refresh_tokens")
+}
